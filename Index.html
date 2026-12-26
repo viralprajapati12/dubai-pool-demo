@@ -1,0 +1,395 @@
+```html
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dubai Villa Pool Cost & Maintenance Calculator</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter (EN) & Cairo (AR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            arabic: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0B1F3A',
+              800: '#122C4F',
+              700: '#1A3B66',
+            },
+            aqua: {
+              500: '#0EA5A4',
+              600: '#0C8C8B',
+              50: '#F0FDFA',
+            },
+            ocean: {
+              600: '#0284C7',
+              50: '#F0F9FF',
+            },
+            gold: {
+              500: '#C8A24A',
+              100: '#FDF8EC',
+            },
+            sand: {
+              50: '#F6F8FA',
+              100: '#EEF2F6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F8FA;
+      color: #0B1F3A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Switch font family cleanly when Arabic RTL is active */
+    html[dir="rtl"] body,
+    html[dir="rtl"] .font-display,
+    html[dir="rtl"] .font-sans {
+      font-family: 'Cairo', sans-serif !important;
+    }
+
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0EA5A4;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(11, 31, 58, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0284C7;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0EA5A4;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(11, 31, 58, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    /* Blueprint Grid Background */
+    .blueprint-grid {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(2, 132, 199, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(2, 132, 199, 0.07) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .card-selectable {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-aqua-500 to-ocean-600 flex items-center justify-center shrink-0 shadow-lg border border-white/10">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 16c2.5-1.5 5-1.5 7.5 0s5 1.5 7.5 0 3.5-1 5 0M2 20c2.5-1.5 5-1.5 7.5 0s5 1.5 7.5 0 3.5-1 5 0M6 12V6a2 2 0 012-2h1m6 8V6a2 2 0 012-2h1M6 8h9" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 id="headerBrandName" class="font-display font-bold text-sm sm:text-xl tracking-tight truncate">
+            Oasis Luxury Pools Dubai
+          </h1>
+          <p id="headerSubtitle" class="text-[11px] sm:text-xs text-gold-500 tracking-wide uppercase font-medium">
+            Instant Villa Pool &amp; AMC Estimator
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Language Switcher + White-Label Customizer -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Bilingual Switcher (EN / العربية) -->
+        <div class="inline-flex rounded-xl bg-white/10 p-1 border border-white/15">
+          <button id="langEnBtn" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-aqua-500 text-white">
+            EN
+          </button>
+          <button id="langArBtn" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white font-arabic">
+            العربية
+          </button>
+        </div>
+
+        <!-- White-Label Agency Demo Button -->
+        <button id="openBrandModalBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-medium text-white transition cursor-pointer">
+          <svg class="w-4 h-4 text-gold-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="btnCustomizeText" class="hidden md:inline">Customize Brand (Demo)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-b from-navy-900 to-navy-800 text-white pt-6 pb-16 sm:pt-8 sm:pb-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 text-gold-500 border border-gold-500/30 text-xs font-semibold tracking-wide uppercase mb-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-gold-500 animate-pulse"></span>
+          <span id="heroBadge">2026 Dubai Villa Pricing Guide</span>
+        </span>
+        <h2 id="heroTitle" class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          Calculate Your Dubai Villa Pool Cost in 30 Seconds
+        </h2>
+        <p id="heroDesc" class="mt-2.5 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Configure your custom pool dimensions, luxury features, or monthly maintenance plan below for an instant AED estimate and direct WhatsApp site survey.
+        </p>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="mt-7 inline-flex p-1.5 rounded-2xl bg-navy-900/70 border border-white/10 backdrop-blur-sm w-full sm:w-auto">
+        <button id="tabConstruction" type="button"
+          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-display font-semibold text-sm transition cursor-pointer bg-aqua-500 text-white shadow-md">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span id="tabConstructionLabel">New Pool Construction</span>
+        </button>
+        <button id="tabMaintenance" type="button"
+          class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-display font-semibold text-sm transition cursor-pointer text-slate-300 hover:text-white">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span id="tabMaintenanceLabel">Monthly Maintenance (AMC)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Two-Column Calculator Area -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 -mt-10 pb-16 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN: Interactive Inputs -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: NEW POOL CONSTRUCTION                   -->
+        <!-- ============================================== -->
+        <div id="panelConstruction" class="space-y-6">
+
+          <!-- 1. Pool Type Selector -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 id="cStep1Title" class="font-display font-bold text-lg text-navy-900">1. Select Pool Type</h3>
+                <p id="cStep1Desc" class="text-xs sm:text-sm text-slate-500">Choose your preferred structure and finish</p>
+              </div>
+              <span id="cStep1Badge" class="text-xs font-semibold text-aqua-600 bg-aqua-50 px-2.5 py-1 rounded-lg shrink-0">Step 1 of 4</span>
+            </div>
+
+            <div id="poolTypeGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 2. Interactive Dimensions & Live SVG Blueprint -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 id="cStep2Title" class="font-display font-bold text-lg text-navy-900">2. Pool Dimensions</h3>
+                <p id="cStep2Desc" class="text-xs sm:text-sm text-slate-500">Adjust sliders to match your villa garden space</p>
+              </div>
+              <span id="cStep2Badge" class="text-xs font-semibold text-aqua-600 bg-aqua-50 px-2.5 py-1 rounded-lg shrink-0">Step 2 of 4</span>
+            </div>
+
+            <!-- Live Blueprint SVG Container -->
+            <div class="blueprint-grid rounded-2xl border border-slate-200 p-4 mb-6 relative overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span id="blueprintLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Top-Down Blueprint Preview</span>
+                <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold text-navy-900">
+                  <span class="bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
+                    <span id="lblArea">Area</span>: <span id="statArea" class="text-ocean-600" dir="ltr">32.0 m²</span>
+                  </span>
+                  <span class="bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-xs">
+                    <span id="lblVolume">Volume</span>: <span id="statLitres" class="text-aqua-600" dir="ltr">48,000 L</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Dynamic SVG (always LTR internally so coordinates stay clean) -->
+              <div class="w-full flex items-center justify-center py-2" dir="ltr">
+                <svg id="poolBlueprintSvg" viewBox="0 0 440 220" class="w-full max-w-md h-auto overflow-visible"></svg>
+              </div>
+            </div>
+
+            <!-- Sliders -->
+            <div class="space-y-5">
+              <!-- Length -->
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label id="lblLength" for="sliderLength" class="text-sm font-semibold text-navy-900">Pool Length</label>
+                  <span id="valLength" dir="ltr" class="font-display font-bold text-sm text-aqua-600 bg-aqua-50 px-2.5 py-0.5 rounded-md">8.0 m</span>
+                </div>
+                <input id="sliderLength" type="range" min="3" max="15" step="0.5" value="8" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1" dir="ltr">
+                  <span>3m</span>
+                  <span>9m</span>
+                  <span>15m</span>
+                </div>
+              </div>
+
+              <!-- Width -->
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label id="lblWidth" for="sliderWidth" class="text-sm font-semibold text-navy-900">Pool Width</label>
+                  <span id="valWidth" dir="ltr" class="font-display font-bold text-sm text-aqua-600 bg-aqua-50 px-2.5 py-0.5 rounded-md">4.0 m</span>
+                </div>
+                <input id="sliderWidth" type="range" min="2" max="8" step="0.5" value="4" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1" dir="ltr">
+                  <span>2m</span>
+                  <span>5m</span>
+                  <span>8m</span>
+                </div>
+              </div>
+
+              <!-- Depth -->
+              <div>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label id="lblDepth" for="sliderDepth" class="text-sm font-semibold text-navy-900">Average Depth</label>
+                  <span id="valDepth" dir="ltr" class="font-display font-bold text-sm text-aqua-600 bg-aqua-50 px-2.5 py-0.5 rounded-md">1.5 m</span>
+                </div>
+                <input id="sliderDepth" type="range" min="1.2" max="2.2" step="0.1" value="1.5" />
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1" dir="ltr">
+                  <span>1.2m</span>
+                  <span>1.7m</span>
+                  <span>2.2m</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Dubai Villa Community -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 id="cStep3Title" class="font-display font-bold text-lg text-navy-900">3. Villa Community</h3>
+                <p id="cStep3Desc" class="text-xs sm:text-sm text-slate-500">Helps us estimate developer NOC &amp; site access</p>
+              </div>
+              <span id="cStep3Badge" class="text-xs font-semibold text-aqua-600 bg-aqua-50 px-2.5 py-1 rounded-lg shrink-0">Step 3 of 4</span>
+            </div>
+
+            <select id="communitySelect"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-navy-900 focus:border-aqua-500 focus:ring-2 focus:ring-aqua-500/20 outline-none transition">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- 4. Luxury Add-ons -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 id="cStep4Title" class="font-display font-bold text-lg text-navy-900">4. Optional Luxury Add-Ons</h3>
+                <p id="cStep4Desc" class="text-xs sm:text-sm text-slate-500">Select upgrades for year-round Dubai comfort</p>
+              </div>
+              <span id="cStep4Badge" class="text-xs font-semibold text-aqua-600 bg-aqua-50 px-2.5 py-1 rounded-lg shrink-0">Step 4 of 4</span>
+            </div>
+
+            <div id="constructionAddonsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: MONTHLY MAINTENANCE (AMC)               -->
+        <!-- ============================================== -->
+        <div id="panelMaintenance" class="space-y-6 hidden">
+
+          <!-- 1. Pool Size Selector -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 id="mStep1Title" class="font-display font-bold text-lg text-navy-900">1. Select Your Pool Size</h3>
+                <p id="mStep1Desc" class="text-xs sm:text-sm text-slate-500">Chemical volume &amp; technician time scales with pool size</p>
+              </div>
+              <span id="mStep1Badge" class="text-xs font-semibold text-aqua-600 bg-aqua-50 px-2.5 py-1 rounded-lg shrink-0">Step 1 of 3</span>
+            </div>
+
+            <div id="amcSizeGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 2. Service Frequency Cards -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 id="mStep2Title" class="font-display font-bold text-lg text-navy-900">2. Service Frequency</h3>
+                <p id="mStep2Desc" class="text-xs sm:text-sm text-slate-500">Choose how often our certified technicians visit</p>
+              </div>
+              <span id="mStep2Badge" class="text-xs font-semibold text-aqua-600 bg-aqua-50 px-2.5 py-1 rounded-lg shrink-0">Step 2 of 3</span>
+            </div>
+
+            <div id="amcPlanGrid" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 3. Inclusions & Community -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 id="mStep3Title" class="font-display font-bold text-lg text-navy-900">3. Service Inclusions &amp; Location</h3>
+                <p id="mStep3Desc" class="text-xs sm:text-sm text-slate-500">Customize what is included in your monthly AMC</p>
+              </div>
+              <span id="mStep3Badge" class="text-xs font-semibold text-aqua-600 bg-aqua-50 px-2.5 py-1 rounded-lg shrink-0">Step 3 of 3</span>
+            </div>
+
+            <div id="amcInclusionsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <label id="lblAmcCommunity" for="amcCommunitySelect" class="block text-sm font-semibold text-navy-900 mb-2">Dubai Villa Community</label>
+              <select id="amcCommunitySelect"
+                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-navy-900 focus:border-aqua-500 focus:ring-2 focus:ring-aqua-500/20 outline-none transition">
+                <!-- Populated by JS -->
+             
